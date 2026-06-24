@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PILOT — Voice Enrollment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0b0c0f;
+    --surface: #13151a;
+    --surface2: #1c1f26;
+    --border: rgba(255,255,255,0.07);
+    --border-active: rgba(99,197,150,0.5);
+    --accent: #63c596;
+    --accent-dim: rgba(99,197,150,0.12);
+    --accent-glow: rgba(99,197,150,0.25);
+    --text: #f0f0ee;
+    --text-muted: #7a7d85;
+    --text-dim: #3e424d;
+    --red: #e05c5c;
+    --red-dim: rgba(224,92,92,0.12);
+    --mono: 'DM Mono', monospace;
+    --display: 'Syne', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--display);
+    min-height: 100vh;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  .grain {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.6;
+  }
+
+  .layout {
+    position: relative; z-index: 1;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 3rem 2rem 4rem;
+  }
+
+  .header {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 3rem;
+  }
+
+  .logo-mark {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+
+  .wordmark {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  .badge {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+  }
+
+  .hero-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 12px;
+    color: var(--text);
+  }
+
+  .subtitle {
+    font-size: 15px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    max-width: 520px;
+    margin-bottom: 2.5rem;
+    font-family: var(--mono);
+    font-weight: 400;
+  }
+
+  .name-row {
+    display: flex; gap: 12px; align-items: flex-end;
+    margin-bottom: 2rem;
+  }
+
+  .field { flex: 1; }
+
+  .field label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .field input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .field input:focus { border-color: var(--accent); }
+  .field input::placeholder { color: var(--text-dim); }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 2.5rem 0;
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1; height: 1px;
+    background: var(--border);
+  }
+
+  .paragraph-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    position: relative;
+  }
+
+  .para-text {
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 2;
+    color: var(--text);
+    user-select: none;
+  }
+
+  .para-text .word {
+    display: inline;
+    transition: color 0.15s, background 0.15s;
+    border-radius: 3px;
+    padding: 0 1px;
+  }
+
+  .para-text .word.spoken {
+    color: var(--accent);
+  }
+
+  .para-text .word.current {
+    background: var(--accent-dim);
+    color: var(--accent);
+    outline: 1px solid var(--border-active);
+  }
+
+  .hint-row {
+    display: flex; gap: 8px; align-items: center;
+    margin-top: 12px;
+  }
+
+  .hint {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .samples-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 2rem;
+  }
+
+  .sample-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+    display: flex; flex-direction: column; gap: 10px;
+    transition: border-color 0.2s;
+    min-height: 110px;
+  }
+
+  .sample-card.recording {
+    border-color: var(--red);
+    background: var(--red-dim);
+  }
+
+  .sample-card.done {
+    border-color: var(--border-active);
+    background: var(--accent-dim);
+  }
+
+  .sample-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+  }
+
+  .sample-status {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+  }
+
+  .sample-card.done .sample-status { color: var(--accent); }
+  .sample-card.recording .sample-status { color: var(--red); }
+
+  .waveform {
+    height: 32px;
+    display: flex; align-items: center; gap: 2px;
+  }
+
+  .waveform .bar {
+    width: 3px;
+    background: var(--text-dim);
+    border-radius: 2px;
+    transition: height 0.1s;
+    min-height: 3px;
+  }
+
+  .sample-card.done .waveform .bar { background: var(--accent); opacity: 0.6; }
+  .sample-card.recording .waveform .bar { background: var(--red); }
+
+  .rec-btn {
+    width: 100%;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+
+  .rec-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .rec-btn:disabled { opacity: 0.4; cursor: default; }
+  .rec-btn.active { border-color: var(--red); color: var(--red); }
+
+  .enroll-btn {
+    width: 100%;
+    background: var(--accent);
+    border: none;
+    border-radius: 10px;
+    color: #0b0c0f;
+    font-family: var(--display);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 14px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+
+  .enroll-btn:disabled { opacity: 0.3; cursor: default; }
+  .enroll-btn:not(:disabled):hover { opacity: 0.9; }
+  .enroll-btn:not(:disabled):active { transform: scale(0.99); }
+
+  .status-bar {
+    margin-top: 1.5rem;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    display: none;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .status-bar.success {
+    display: flex;
+    background: var(--accent-dim);
+    border: 1px solid var(--border-active);
+    color: var(--accent);
+  }
+
+  .status-bar.error {
+    display: flex;
+    background: var(--red-dim);
+    border: 1px solid rgba(224,92,92,0.4);
+    color: var(--red);
+  }
+
+  .status-bar.info {
+    display: flex;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .pulse { animation: pulse 1.2s ease-in-out infinite; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spin { display: inline-block; animation: spin 1s linear infinite; }
+
+  .progress-row {
+    display: flex; gap: 6px; margin-bottom: 2rem;
+  }
+
+  .progress-step {
+    flex: 1; height: 3px;
+    background: var(--text-dim);
+    border-radius: 2px;
+    transition: background 0.4s;
+  }
+
+  .progress-step.done { background: var(--accent); }
+  .progress-step.active { background: rgba(99,197,150,0.4); animation: pulse 1.2s infinite; }
+
+  /* Enrolled users table */
+  .enrolled-section {
+    margin-top: 3rem;
+  }
+
+  .enrolled-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 13px;
+    margin-top: 1rem;
+  }
+
+  .enrolled-table th {
+    text-align: left;
+    color: var(--text-muted);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .enrolled-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .enrolled-table tr:last-child td { border-bottom: none; }
+
+  .delete-btn {
+    background: transparent;
+    border: 1px solid rgba(224,92,92,0.3);
+    border-radius: 6px;
+    color: var(--red);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .delete-btn:hover {
+    background: var(--red-dim);
+    border-color: var(--red);
+  }
+
+  .empty-state {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text-dim);
+    padding: 1.5rem 0;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div class="layout">
+
+  <div class="header">
+    <div class="logo-mark">P</div>
+    <span class="wordmark">PILOT</span>
+    <span class="badge">Voice enrollment</span>
+  </div>
+
+  <div class="hero-label">Step 01 — Identity</div>
+  <h1>Register your voice.</h1>
+  <p class="subtitle">Read the passage below in your natural speaking voice. Three short recordings is all PILOT needs to know it's you.</p>
+
+  <div class="name-row">
+    <div class="field">
+      <label for="nameInput">Your name</label>
+      <input type="text" id="nameInput" placeholder="e.g. Deepak" autocomplete="off">
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section-label">Passage — read this aloud</div>
+
+  <div class="paragraph-card">
+    <div class="para-text" id="paraText"></div>
+    <div class="hint-row">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-dim);flex-shrink:0" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <span class="hint">Speak clearly at a comfortable pace. Highlighted words track your progress.</span>
+    </div>
+  </div>
+
+  <div class="section-label">Recordings — 3 samples needed</div>
+
+  <div class="progress-row" id="progressRow">
+    <div class="progress-step" id="ps0"></div>
+    <div class="progress-step" id="ps1"></div>
+    <div class="progress-step" id="ps2"></div>
+  </div>
+
+  <div class="samples-row" id="samplesRow"></div>
+
+  <button class="enroll-btn" id="enrollBtn" disabled>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    Register voice profile
+  </button>
+
+  <div class="status-bar" id="statusBar"></div>
+
+  <!-- Enrolled users section -->
+  <div class="enrolled-section">
+    <div class="section-label">Enrolled profiles</div>
+    <div id="enrolledList"><div class="empty-state">Loading profiles…</div></div>
+  </div>
+
+</div>
+
+<script>
+const PASSAGE = "The sky turned a pale orange as the sun dipped below the hills. Somewhere nearby, a dog barked twice, then went quiet. I checked my watch, picked up my bag, and started walking toward the lights of the town. The road was familiar but the evening made it feel new.";
+const SERVER  = "http://localhost:5050";
+
+const WORDS = PASSAGE.split(/\s+/);
+let currentWord = 0;
+
+// Build word spans
+const paraEl = document.getElementById('paraText');
+WORDS.forEach((w, i) => {
+  const span = document.createElement('span');
+  span.className = 'word';
+  span.id = 'w' + i;
+  span.textContent = w + ' ';
+  paraEl.appendChild(span);
+});
+
+function highlightWord(idx) {
+  WORDS.forEach((_, i) => {
+    const el = document.getElementById('w' + i);
+    if (!el) return;
+    el.className = 'word' + (i < idx ? ' spoken' : i === idx ? ' current' : '');
+  });
+}
+highlightWord(0);
+
+// Sample state
+const samples = [
+  { blob: null, state: 'idle' },
+  { blob: null, state: 'idle' },
+  { blob: null, state: 'idle' }
+];
+let activeRecorder = null;
+let activeIdx      = -1;
+let animFrames     = {};
+
+function buildSamples() {
+  const row = document.getElementById('samplesRow');
+  row.innerHTML = '';
+
+  samples.forEach((s, i) => {
+    const card = document.createElement('div');
+    card.className = 'sample-card' +
+      (s.state === 'done' ? ' done' : s.state === 'recording' ? ' recording' : '');
+    card.id = 'sc' + i;
+
+    // Sample number
+    const numEl = document.createElement('div');
+    numEl.className = 'sample-num';
+    numEl.textContent = 'Sample ' + (i + 1);
+
+    // Status row
+    const statusEl = document.createElement('div');
+    statusEl.className = 'sample-status';
+    const iconSvg = s.state === 'done'
+      ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>'
+      : s.state === 'recording'
+      ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" class="pulse" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>'
+      : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>';
+    const label = s.state === 'done' ? 'Captured' : s.state === 'recording' ? 'Recording' : 'Ready';
+    statusEl.innerHTML = iconSvg + ' ' + label;
+
+    // Waveform
+    const wave = document.createElement('div');
+    wave.className = 'waveform';
+    wave.id = 'wv' + i;
+    for (let b = 0; b < 18; b++) {
+      const bar = document.createElement('div');
+      bar.className = 'bar';
+      const h = s.state === 'done'
+        ? Math.max(3, 4 + Math.sin(b * 0.7 + i) * 10 + Math.random() * 8)
+        : 3;
+      bar.style.height = h + 'px';
+      wave.appendChild(bar);
+    }
+
+    // Button
+    const btn = document.createElement('button');
+    btn.className = 'rec-btn' + (s.state === 'recording' ? ' active' : '');
+    btn.id = 'rb' + i;
+    btn.disabled = (activeIdx !== -1 && activeIdx !== i);
+    btn.textContent = s.state === 'recording' ? '■ Stop'
+      : s.state === 'done' ? '↺ Re-record'
+      : '⏺ Record';
+    btn.onclick = () => toggleRecord(i);
+
+    card.appendChild(numEl);
+    card.appendChild(statusEl);
+    card.appendChild(wave);
+    card.appendChild(btn);
+    row.appendChild(card);
+  });
+
+  updateEnrollBtn();
+}
+
+function updateEnrollBtn() {
+  const allDone = samples.every(s => s.state === 'done');
+  const hasName = document.getElementById('nameInput').value.trim().length > 0;
+  document.getElementById('enrollBtn').disabled = !(allDone && hasName);
+}
+
+document.getElementById('nameInput').addEventListener('input', updateEnrollBtn);
+
+function animateWave(idx, analyser) {
+  const wave = document.getElementById('wv' + idx);
+  if (!wave) return;
+  const bars = wave.querySelectorAll('.bar');
+  const data = new Uint8Array(analyser.frequencyBinCount);
+
+  function frame() {
+    if (samples[idx].state !== 'recording') return;
+    analyser.getByteFrequencyData(data);
+    bars.forEach((bar, b) => {
+      const v = data[b * 3] / 255;
+      bar.style.height = Math.max(3, v * 28 + 3) + 'px';
+    });
+    animFrames[idx] = requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+async function toggleRecord(idx) {
+  // Stop if already recording this slot
+  if (samples[idx].state === 'recording') {
+    if (activeRecorder) activeRecorder.stop();
+    return;
+  }
+
+  // Request mic
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    showStatus('Microphone access denied. Allow mic permissions and retry.', 'error');
+    return;
+  }
+
+  const ctx      = new AudioContext();
+  const source   = ctx.createMediaStreamSource(stream);
+  const analyser = ctx.createAnalyser();
+  analyser.fftSize = 64;
+  source.connect(analyser);
+
+  const recorder = new MediaRecorder(stream);
+  const chunks   = [];
+
+  recorder.ondataavailable = e => chunks.push(e.data);
+  recorder.onstop = () => {
+    stream.getTracks().forEach(t => t.stop());
+    ctx.close();
+    cancelAnimationFrame(animFrames[idx]);
+    samples[idx].blob  = new Blob(chunks, { type: 'audio/webm' });
+    samples[idx].state = 'done';
+    activeRecorder = null;
+    activeIdx      = -1;
+    updateProgress();
+    buildSamples();
+    highlightWord(0);
+  };
+
+  samples[idx].state = 'recording';
+  activeRecorder     = recorder;
+  activeIdx          = idx;
+  recorder.start();
+  buildSamples();
+  animateWave(idx, analyser);
+  updateProgress();
+  highlightWord(0);
+  simulateWordTracking();
+}
+
+function simulateWordTracking() {
+  let w = 0;
+  const interval = setInterval(() => {
+    if (activeIdx === -1) { clearInterval(interval); return; }
+    w = Math.min(w + 1, WORDS.length - 1);
+    highlightWord(w);
+    if (w === WORDS.length - 1) clearInterval(interval);
+  }, 320);
+}
+
+function updateProgress() {
+  for (let i = 0; i < 3; i++) {
+    const el = document.getElementById('ps' + i);
+    if (!el) continue;
+    if      (samples[i].state === 'done')      el.className = 'progress-step done';
+    else if (samples[i].state === 'recording') el.className = 'progress-step active';
+    else                                        el.className = 'progress-step';
+  }
+}
+
+function showStatus(msg, type) {
+  const bar = document.getElementById('statusBar');
+  bar.className = 'status-bar ' + type;
+  const icon = type === 'success' ? '✔' : type === 'error' ? '✘' : '…';
+  bar.innerHTML = '<span>' + icon + '</span> ' + msg;
+}
+
+// Enroll button
+document.getElementById('enrollBtn').addEventListener('click', async () => {
+  const name = document.getElementById('nameInput').value.trim();
+  if (!name) return;
+
+  const btn = document.getElementById('enrollBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin">↻</span> Registering…';
+  showStatus('Sending voice samples to PILOT enrollment server…', 'info');
+
+  const formData = new FormData();
+  formData.append('name', name);
+  samples.forEach((s, i) => {
+    formData.append('sample_' + i, s.blob, 'sample_' + i + '.webm');
+  });
+
+  try {
+    const res  = await fetch(SERVER + '/enroll', { method: 'POST', body: formData });
+    const data = await res.json();
+
+    if (res.ok && data.status === 'ok') {
+      showStatus('Voice profile for "' + name + '" registered. PILOT will now recognise you.', 'success');
+      btn.innerHTML = '✔ Registered';
+      document.getElementById('nameInput').value = '';
+      samples.forEach(s => { s.blob = null; s.state = 'idle'; });
+      updateProgress();
+      buildSamples();
+      highlightWord(0);
+      loadEnrolled();
+    } else {
+      throw new Error(data.message || 'Server error');
+    }
+  } catch (e) {
+    showStatus('Could not reach enrollment server (' + SERVER + '). Make sure enroll_server.py is running.', 'error');
+    btn.disabled = false;
+    btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Register voice profile';
+  }
+});
+
+// Load and display enrolled profiles
+async function loadEnrolled() {
+  const container = document.getElementById('enrolledList');
+  try {
+    const res  = await fetch(SERVER + '/list');
+    const data = await res.json();
+    const profiles = data.enrolled || [];
+
+    if (profiles.length === 0) {
+      container.innerHTML = '<div class="empty-state">No profiles enrolled yet.</div>';
+      return;
+    }
+
+    const table = document.createElement('table');
+    table.className = 'enrolled-table';
+    table.innerHTML = `
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Slug</th>
+          <th>Enrolled</th>
+          <th>Samples</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="profilesBody"></tbody>
+    `;
+
+    const tbody = table.querySelector('#profilesBody');
+    profiles.forEach(p => {
+      const tr = document.createElement('tr');
+      const date = new Date(p.enrolled_at).toLocaleDateString('en-US', {
+        year: 'numeric', month: 'short', day: 'numeric'
+      });
+      tr.innerHTML = `
+        <td>${p.name}</td>
+        <td style="color:var(--text-muted)">${p.slug}</td>
+        <td style="color:var(--text-muted)">${date}</td>
+        <td style="color:var(--text-muted)">${p.sample_count}</td>
+        <td><button class="delete-btn" data-slug="${p.slug}">Delete</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    container.innerHTML = '';
+    container.appendChild(table);
+
+    // Wire delete buttons
+    container.querySelectorAll('.delete-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const slug = btn.dataset.slug;
+        if (!confirm('Delete voice profile for "' + slug + '"?')) return;
+        try {
+          const res = await fetch(SERVER + '/delete/' + slug, { method: 'DELETE' });
+          const data = await res.json();
+          if (data.status === 'ok') loadEnrolled();
+          else showStatus('Could not delete profile.', 'error');
+        } catch (e) {
+          showStatus('Server unreachable.', 'error');
+        }
+      });
+    });
+
+  } catch (e) {
+    container.innerHTML = '<div class="empty-state" style="color:var(--text-dim)">Could not load profiles — is the server running?</div>';
+  }
+}
+
+// Init
+buildSamples();
+loadEnrolled();
+</script>
+</body>
+</html>

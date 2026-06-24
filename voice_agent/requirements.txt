@@ -1,0 +1,33 @@
+# ── Audio I/O ─────────────────────────────────────────────────────────────────
+sounddevice>=0.4.6          # cross-platform mic recording
+soundfile>=0.12.1           # WAV read/write
+numpy>=1.24                 # array ops for audio buffers
+scipy>=1.11                 # resampling helpers
+
+# ── STT  (Whisper, runs fully local) ──────────────────────────────────────────
+faster-whisper>=1.0.0       # CTranslate2-backed Whisper; much faster than openai-whisper
+ctranslate2>=4.0            # runtime for faster-whisper
+
+# ── LLM  (Ollama client – model runs locally via `ollama serve`) ───────────────
+ollama>=0.2.0               # official Python client for Ollama REST API
+
+# ── TTS  (Multilingual) ────────────────────────────────────────────────────────
+edge-tts>=6.1.0              # Microsoft Edge neural TTS – 40+ languages inc. Tamil, Hindi
+langdetect>=1.0.9            # auto-detect text language to pick the right TTS voice
+
+# ── TTS  (Kokoro-ONNX – offline English fallback) ──────────────────────────────
+kokoro-onnx>=0.4.0          # high-quality neural TTS via ONNX Runtime
+onnxruntime>=1.18.0         # ONNX Runtime CPU  (works on all platforms)
+# On Apple Silicon you can swap the line above for the faster Metal build:
+#   onnxruntime-silicon>=1.16.0
+huggingface_hub>=0.23.0     # auto-downloads Kokoro model weights from HF Hub
+
+# ── Speaker Verification (WeSpeaker via Pyannote) ──────────────────────────────
+pyannote.audio>=3.1          # speaker embedding extraction (wraps WeSpeaker ResNet34-LM)
+
+# ── Utilities ─────────────────────────────────────────────────────────────────
+python-dotenv>=1.0.0        # load .env config
+rich>=13.0                  # terminal UI / logging
+pydantic>=2.5               # config validation
+pydantic-settings>=2.2      # BaseSettings support (separate package in pydantic v2)
+webrtcvad-wheels>=2.0.10    # VAD – pre-built wheels for all platforms inc. ARM/Python 3.14
